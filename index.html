@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta property="og:title" content="التمساح الجعان">
+<meta property="og:description" content="لعبة تعليمية للأطفال: أكبر من وأصغر من">
+<style>body{margin:0}[hidden]{display:none!important}</style>
+<title>التمساح الجعان</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;700;800&display=swap">
+<style>
+/* Layout: one column — settings, two numbers with the mouth slot between them, two big answers, feedback */
+:root{
+  --water:#d9f1f6; --card:#ffffff; --ink:#123a45; --soft:#4a6b73;
+  --croc:#2f9e57; --croc-dark:#1d6e3b; --sun:#ffc93c; --fish:#f47a3a;
+  --good:#dcf5d9; --retry:#fff0cc; --line:#a9d6e0; --on-croc:#ffffff;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --water:#0d2830; --card:#153a45; --ink:#eefafc; --soft:#a8cbd3;
+  --croc:#4cc277; --croc-dark:#8be0a8; --sun:#ffd257; --fish:#ff9258;
+  --good:#1d4a30; --retry:#4a3c14; --line:#2c5b68; --on-croc:#082414; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --water:#0d2830; --card:#153a45; --ink:#eefafc; --soft:#a8cbd3;
+  --croc:#4cc277; --croc-dark:#8be0a8; --sun:#ffd257; --fish:#ff9258;
+  --good:#1d4a30; --retry:#4a3c14; --line:#2c5b68; --on-croc:#082414; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--water);color:var(--ink);font-family:"Baloo Bhaijaan 2",Tahoma,sans-serif;font-size:17px;line-height:1.5}
+main{direction:rtl;max-width:640px;margin:0 auto;padding-block:16px 32px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:14px;text-align:center}
+h1{margin:0;font-size:2.1rem;font-weight:800;color:var(--croc-dark);line-height:1.3}
+.tip{margin:0;color:var(--soft);font-weight:500}
+button{font:inherit;font-weight:700;color:var(--ink);cursor:pointer;border:3px solid var(--line);background:var(--card);border-radius:14px;padding:6px 14px;min-height:46px}
+button:focus-visible{outline:4px solid var(--sun);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.row button[aria-pressed="true"]{background:var(--sun);border-color:var(--sun);color:#12313a}
+.small button{font-size:.9rem;min-height:40px;padding:2px 12px}
+.progress{display:flex;justify-content:space-between;align-items:center;font-weight:700;gap:8px}
+.dots{display:flex;gap:4px;direction:rtl}
+.dots i{width:14px;height:14px;border-radius:50%;background:var(--card);border:2px solid var(--line)}
+.dots i.star{background:var(--sun);border-color:var(--sun)}
+.dots i.done{background:var(--soft);border-color:var(--soft)}
+.dots i.now{border-color:var(--ink)}
+.pond{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:stretch}
+.num{background:var(--card);border-radius:20px;padding:10px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:170px;border:4px solid transparent}
+.num b{font-size:clamp(2.8rem,15vw,5rem);font-weight:800;line-height:1.15}
+.num.big{border-color:var(--sun)}
+.fishes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;width:100%;max-width:150px;direction:ltr}
+.fishes svg{width:100%;aspect-ratio:4/3;fill:var(--fish)}
+.slot{display:flex;align-items:center;justify-content:center}
+.slot .q{width:84%;aspect-ratio:1;border:4px dashed var(--soft);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:2.8rem;color:var(--soft)}
+.slot svg{width:100%;max-width:150px;animation:chomp .5s ease}
+@keyframes chomp{0%{transform:scale(.4)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
+.ask{margin:0;font-size:1.3rem;font-weight:700}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.answers button{display:flex;flex-direction:column;align-items:center;font-size:1.45rem;padding:10px;border-width:4px;border-color:var(--croc)}
+.answers svg{width:86px;height:86px}
+.answers button:disabled{cursor:default;opacity:.45}
+.answers button.right{opacity:1;background:var(--good)}
+.feedback{border-radius:20px;padding:12px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.feedback.good{background:var(--good)}
+.feedback.retry{background:var(--retry)}
+.feedback strong{font-size:2.3rem;font-weight:800;line-height:1.3}
+.feedback.retry strong{font-size:1.6rem}
+.feedback p{margin:0;font-weight:700;font-size:1.15rem}
+.go{background:var(--croc);border-color:var(--croc);color:var(--on-croc);font-size:1.3rem;padding:8px 32px}
+.end{background:var(--card);border-radius:24px;padding:28px 16px;display:flex;flex-direction:column;align-items:center;gap:10px}
+.end strong{font-size:2.6rem;color:var(--croc-dark);line-height:1.3}
+.end .stars{font-size:2rem;color:var(--sun);letter-spacing:2px}
+.pop{position:fixed;top:-30px;font-size:26px;pointer-events:none;color:var(--sun);animation:fall 1.8s linear forwards;z-index:5}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.slot svg{animation:none}.pop{display:none}}
+</style>
+
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="fish" viewBox="0 0 40 30"><path d="M2 5 L14 15 L2 25 Z"/><ellipse cx="25" cy="15" rx="14" ry="10"/><circle cx="31" cy="12" r="2.5" style="fill:#12313a"/></symbol>
+</svg>
+
+<main>
+  <header>
+    <h1>التمساح الجعان</h1>
+    <p class="tip">التمساح بيفتح بُقّه دايمًا ناحية الرقم <b>الأكبر</b></p>
+  </header>
+
+  <div class="row" id="levels" role="group" aria-label="المستوى">
+    <button type="button" data-max="10" aria-pressed="true">سهل (لحد ١٠)</button>
+    <button type="button" data-max="20" aria-pressed="false">متوسط (لحد ٢٠)</button>
+    <button type="button" data-max="100" aria-pressed="false">صعب (لحد ١٠٠)</button>
+  </div>
+  <div class="row small">
+    <button type="button" id="digits">حوّل لأرقام إنجليزي 123</button>
+    <button type="button" id="sound" aria-pressed="true">الصوت شغّال</button>
+  </div>
+
+  <section id="game" style="display:flex;flex-direction:column;gap:14px">
+    <div class="progress"><span id="count"></span><span class="dots" id="dots" aria-hidden="true"></span></div>
+    <div class="pond" id="pond">
+      <div class="num" id="n1"></div>
+      <div class="slot" id="slot"></div>
+      <div class="num" id="n2"></div>
+    </div>
+    <p class="ask" id="ask"></p>
+    <div class="answers">
+      <button type="button" id="gt" data-rel="gt"><span class="icon"></span>أكبر من</button>
+      <button type="button" id="lt" data-rel="lt"><span class="icon"></span>أصغر من</button>
+    </div>
+    <div id="feedback" aria-live="polite"></div>
+  </section>
+
+  <section class="end" id="end" hidden>
+    <strong id="endTitle"></strong>
+    <div class="stars" id="endStars"></div>
+    <p id="endText" style="margin:0;font-weight:700"></p>
+    <button type="button" class="go" id="again">العب تاني</button>
+  </section>
+</main>
+
+<script>
+const TOTAL = 10;
+const PRAISE = ['برافو!', 'ممتاز!', 'برافو عليك!', 'هايل!', 'ممتاز يا بطل!'];
+const $ = id => document.getElementById(id);
+let max = 10, arabic = true, sound = true;
+let index, stars, results, a, b, tries, solved, lastKey = '', audio;
+
+const show = n => arabic ? String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]) : String(n);
+const rand = n => 1 + Math.floor(Math.random() * n);
+const relation = () => a > b ? 'gt' : 'lt';
+
+/* The mouth is drawn opening to the right, then mirrored when it must open left.
+   Arabic digits read right to left, so the first number sits on the right. */
+function mouth(rel) {
+  const firstSide = arabic ? 'right' : 'left';
+  const other = arabic ? 'left' : 'right';
+  const open = rel === 'gt' ? firstSide : other;
+  const flip = open === 'left' ? 'translate(100 0) scale(-1 1)' : '';
+  return `<svg viewBox="0 0 100 100" aria-hidden="true"><g transform="${flip}">
+    <path d="M90 16 L18 50 L90 84" fill="none" style="stroke:var(--croc)" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M38 47 L47 51 L47 43Z M54 40 L63 44 L63 35Z M70 32 L79 36 L79 28Z M38 53 L47 49 L47 57Z M54 60 L63 56 L63 65Z M70 68 L79 64 L79 72Z" fill="#ffffff"/>
+    <circle cx="38" cy="26" r="11" style="fill:var(--croc)"/><circle cx="38" cy="25" r="6" fill="#ffffff"/><circle cx="40" cy="25" r="3" fill="#12313a"/>
+  </g></svg>`;
+}
+
+function numberCard(el, n) {
+  const fish = max <= 20
+    ? `<div class="fishes" aria-hidden="true">${'<svg><use href="#fish"/></svg>'.repeat(n)}</div>` : '';
+  el.innerHTML = `<b>${show(n)}</b>${fish}`;
+  el.classList.remove('big');
+}
+
+function render() {
+  $('pond').style.direction = arabic ? 'rtl' : 'ltr';
+  numberCard($('n1'), a);
+  numberCard($('n2'), b);
+  $('count').textContent = `سؤال ${show(index + 1)} من ${show(TOTAL)}`;
+  $('dots').innerHTML = Array.from({length: TOTAL}, (_, i) =>
+    `<i class="${results[i] || (i === index ? 'now' : '')}"></i>`).join('');
+  $('ask').textContent = `الرقم ${show(a)} أكبر من ولا أصغر من ${show(b)}؟`;
+  for (const id of ['gt', 'lt']) {
+    const btn = $(id);
+    btn.querySelector('.icon').innerHTML = mouth(id);
+    btn.disabled = false;
+    btn.classList.remove('right');
+  }
+  $('slot').innerHTML = '<div class="q">؟</div>';
+  $('feedback').innerHTML = '';
+}
+
+function question() {
+  let key;
+  do { a = rand(max); b = rand(max); key = a + '-' + b; } while (a === b || key === lastKey);
+  lastKey = key; tries = 0; solved = false;
+  render();
+}
+
+function start() {
+  index = 0; stars = 0; results = [];
+  $('end').hidden = true;
+  $('game').style.display = 'flex';
+  question();
+}
+
+function tone(notes) {
+  if (!sound) return;
+  try {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    audio.resume();
+    notes.forEach((f, i) => {
+      const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + i * .13;
+      o.frequency.value = f; o.type = 'triangle';
+      g.gain.setValueAtTime(.2, t); g.gain.exponentialRampToValueAtTime(.001, t + .25);
+      o.connect(g).connect(audio.destination); o.start(t); o.stop(t + .26);
+    });
+  } catch (e) {}
+}
+
+/* Speaks only when the device has an Arabic voice. */
+function say(text) {
+  if (!sound || !window.speechSynthesis) return;
+  const voice = speechSynthesis.getVoices().find(v => v.lang.toLowerCase().startsWith('ar'));
+  if (!voice) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.voice = voice; u.lang = voice.lang; u.rate = .9;
+  speechSynthesis.speak(u);
+}
+
+function celebrate() {
+  for (let i = 0; i < 18; i++) {
+    const s = document.createElement('span');
+    s.className = 'pop'; s.textContent = '★';
+    s.style.left = Math.random() * 92 + 'vw';
+    s.style.animationDelay = Math.random() * .5 + 's';
+    document.body.appendChild(s);
+    setTimeout(() => s.remove(), 2500);
+  }
+}
+
+function answer(rel) {
+  if (solved) return;
+  const fb = $('feedback');
+  if (rel !== relation()) {
+    tries++;
+    $(rel).disabled = true;
+    const hint = max <= 20 ? 'عِدّ السمك وشوف مين أكتر' : 'بُص على العشرات الأول';
+    fb.innerHTML = `<div class="feedback retry"><strong>حاول تاني، إنت قربت!</strong><p>${hint}</p></div>`;
+    tone([300, 240]); say('حاول تاني');
+    return;
+  }
+  solved = true;
+  if (tries === 0) stars++;
+  results[index] = tries === 0 ? 'star' : 'done';
+  $('dots').children[index].className = results[index];
+  $(rel === 'gt' ? 'lt' : 'gt').disabled = true;
+  $(rel).classList.add('right');
+  $('slot').innerHTML = mouth(rel);
+  $(a > b ? 'n1' : 'n2').classList.add('big');
+  const word = PRAISE[Math.floor(Math.random() * PRAISE.length)];
+  const last = index === TOTAL - 1;
+  fb.innerHTML = `<div class="feedback good"><strong>${word}</strong>
+    <p>${show(a)} ${rel === 'gt' ? 'أكبر من' : 'أصغر من'} ${show(b)}</p>
+    <button type="button" class="go" id="next">${last ? 'شوف نتيجتك' : 'السؤال اللي بعده'}</button></div>`;
+  $('next').onclick = last ? finish : () => { index++; question(); };
+  $('next').scrollIntoView({block: 'nearest', behavior: 'smooth'});
+  tone([523, 659, 784]); say(word); celebrate();
+}
+
+function finish() {
+  $('game').style.display = 'none';
+  $('end').hidden = false;
+  const title = stars >= 8 ? 'ممتاز يا بطل!' : stars >= 5 ? 'برافو عليك!' : 'برافو إنك كمّلت!';
+  $('endTitle').textContent = title;
+  $('endStars').textContent = '★'.repeat(stars);
+  $('endText').textContent = `جمعت ${show(stars)} من ${show(TOTAL)} نجوم من أول محاولة`;
+  tone([523, 659, 784, 1047]); say(title); celebrate();
+}
+
+$('gt').onclick = () => answer('gt');
+$('lt').onclick = () => answer('lt');
+$('again').onclick = start;
+$('levels').onclick = e => {
+  const btn = e.target.closest('button'); if (!btn) return;
+  max = Number(btn.dataset.max);
+  for (const x of $('levels').children) x.setAttribute('aria-pressed', x === btn);
+  start();
+};
+$('digits').onclick = () => {
+  arabic = !arabic;
+  $('digits').textContent = arabic ? 'حوّل لأرقام إنجليزي 123' : 'حوّل لأرقام عربي ١٢٣';
+  start();
+};
+$('sound').onclick = () => {
+  sound = !sound;
+  $('sound').setAttribute('aria-pressed', sound);
+  $('sound').textContent = sound ? 'الصوت شغّال' : 'الصوت مقفول';
+};
+start();
+</script>
+
+</body>
+</html>
